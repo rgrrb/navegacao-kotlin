@@ -1,9 +1,7 @@
 package com.example.navegacaofluxodetelas.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,7 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 
 @Composable
-fun PerfilScreen(navController: NavController, nome: String) {
+fun PerfilScreen(navController: NavController, nome: String, idade: Int?) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -28,13 +26,14 @@ fun PerfilScreen(navController: NavController, nome: String) {
             .padding(32.dp)
     ) {
         Text(
-            "PERFIL - $nome",
+            "PERFIL - $nome $idade",
             fontWeight = FontWeight.Bold,
             fontSize = 32.sp,
             color = Color.White
         )
         Button(
             onClick = {
+                navController.popBackStack()
                 navController.navigate("menu")
             },
             colors = ButtonDefaults.buttonColors(

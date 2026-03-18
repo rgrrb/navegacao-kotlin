@@ -1,19 +1,16 @@
 package com.example.navegacaofluxodetelas
 
-import android.R.attr.defaultValue
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -35,28 +32,68 @@ class MainActivity : ComponentActivity() {
 
 
                     NavHost(
-                        navController = navController, startDestination = "login"
-                    ) {
-                        composable(route = "login") { LoginScreen(navController = navController) }
+                        navController = navController,
+                        startDestination = "login",
+                        exitTransition = {
+                            slideOutOfContainer(
+                                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                                animationSpec = tween(
+                                    durationMillis = 800
+                                )
+                            )
+                        },
+                        enterTransition = {
+                            slideIntoContainer(
+                                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                                animationSpec = tween(
+                                    800
+                                )
+                            )
+                        }) {
+                        composable(route = "login",
+                            exitTransition = {
+                                slideOutOfContainer(
+                                    towards = AnimatedContentTransitionScope.SlideDirection.Up,
+                                    animationSpec = tween(500)
+                                ) + fadeOut(animationSpec = tween(1000))
+                            }) { LoginScreen(navController = navController) }
 
-                        composable(route = "menu") { MenuScreen(navController = navController) }
+                        composable(route = "menu",
+                            enterTransition = {
+                                slideIntoContainer(
+                                    towards = AnimatedContentTransitionScope.SlideDirection.Up,
+                                    animationSpec = tween(
+                                        800
+                                    )
+                                )  } ) { MenuScreen(navController = navController) }
 
-                        composable(route = "perfil/{nome}") {
+                        composable(
+                            route = "perfil/{nome}/{idade}",
+                            arguments = listOf(navArgument(name = "nome") {
+                                type = NavType.StringType
+                            }, navArgument("idade") {
+                                type = NavType.IntType
+                            })) {
                             val nome = it.arguments?.getString("nome")
+                            val idade = it.arguments?.getInt("idade")
+
 
                             PerfilScreen(
-                                navController = navController, nome = "$nome"
+                                navController = navController, nome = nome!!, idade = idade!!
                             )
                         }
 
                         composable(
-                            route = "pedidos?numeroPedido={numeroPedido}",
-                            arguments = listOf(
+                            route = "pedidos?numeroPedido={numeroPedido}", arguments = listOf(
                                 navArgument(name = "numeroPedido") {
                                     defaultValue = "Sem pedidos"
-                                })) {
+                                })
+                        ) {
                             val numeroPedido = it.arguments?.getString("numeroPedido")
-                            PedidosScreen(navController = navController, numeroPedido = numeroPedido!!) }
+                            PedidosScreen(
+                                navController = navController, numeroPedido = numeroPedido!!
+                            )
+                        }
                     }
 
                 }
